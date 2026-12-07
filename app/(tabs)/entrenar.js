@@ -17,7 +17,6 @@ export default function EntrenarScreen() {
   const [registros, setRegistros] = useState([]);
   const [loadingList, setLoadingList] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
   const fetchRegistros = useCallback(async () => {
@@ -100,17 +99,6 @@ export default function EntrenarScreen() {
     }
   }
 
-  async function handleSignOut() {
-    setErrorMessage("");
-    setSigningOut(true);
-    const { error } = await supabase.auth.signOut();
-    setSigningOut(false);
-
-    if (error) {
-      setErrorMessage(error.message);
-    }
-  }
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <FlatList
@@ -121,21 +109,7 @@ export default function EntrenarScreen() {
         contentContainerStyle={styles.container}
         ListHeaderComponent={
           <View style={styles.headerContent}>
-            <View style={styles.topBar}>
-              <Text style={styles.title}>Entrenar</Text>
-              <Pressable
-                style={({ pressed }) => [
-                  styles.signOutButton,
-                  (pressed || signingOut) && styles.pressed,
-                ]}
-                onPress={handleSignOut}
-                disabled={signingOut}
-              >
-                <Text style={styles.signOutText}>
-                  {signingOut ? "Saliendo..." : "Cerrar sesión"}
-                </Text>
-              </Pressable>
-            </View>
+            <Text style={styles.title}>Entrenar</Text>
 
             <View style={styles.formCard}>
               <Text style={styles.cardTitle}>Nuevo registro</Text>
@@ -236,28 +210,10 @@ const styles = StyleSheet.create({
     gap: 16,
     marginBottom: 4,
   },
-  topBar: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
   title: {
     fontSize: 28,
     fontWeight: "700",
     color: "#111827",
-  },
-  signOutButton: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  signOutText: {
-    color: "#DC2626",
-    fontSize: 13,
-    fontWeight: "600",
   },
   formCard: {
     backgroundColor: "#FFFFFF",
