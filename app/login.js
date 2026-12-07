@@ -31,6 +31,7 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [infoMessage, setInfoMessage] = useState("");
+  const [pendingPerfil, setPendingPerfil] = useState(null);
 
   function toggleMode() {
     setIsSignUp((prev) => !prev);
@@ -88,32 +89,49 @@ export default function LoginScreen() {
       return;
     }
 
+    const perfilData = {
+      nombres: nombres.trim(),
+      apellidos: apellidos.trim(),
+      telefono: telefono.trim(),
+      edad: edadNumero,
+      sexo,
+    };
+
     setLoading(true);
     const { data, error } = await supabase.auth.signUp({
       email: email.trim(),
       password,
       options: {
-        data: {
-          nombres: nombres.trim(),
-          apellidos: apellidos.trim(),
-          telefono: telefono.trim(),
-          edad: edadNumero,
-          sexo,
-        },
+        data: perfilData,
       },
     });
-    setLoading(false);
 
     if (error) {
+      setLoading(false);
       setErrorMessage(error.message);
       return;
     }
 
-    if (!data.session) {
-      setInfoMessage(
-        "Cuenta creada. Revisa tu correo para confirmarla antes de entrar."
-      );
+    if (data.session && data.user) {
+      const { error: perfilError } = await supabase.from("perfiles").insert([
+        {
+          user_id: data.user.id,
+          ...perfilData,
+        },
+      ]);
+      setLoading(false);
+
+      if (perfilError) {
+        setErrorMessage(perfilError.message);
+      }
+      return;
     }
+
+    setLoading(false);
+    setPendingPerfil(perfilData);
+    setInfoMessage(
+      "Cuenta creada. Revisa tu correo para confirmarla antes de entrar."
+    );
   }
 
   async function handleForgotPassword() {
