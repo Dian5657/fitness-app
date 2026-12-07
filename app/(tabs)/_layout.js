@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Icono from "../../components/Icono";
+import Logo from "../../components/Logo";
 import { supabase } from "../../lib/supabase";
 
 export default function TabLayout() {
@@ -35,7 +36,7 @@ export default function TabLayout() {
               ]}
               onPress={() => setConfirmVisible(true)}
             >
-              <Ionicons name="log-out-outline" size={18} color="#DC2626" />
+              <Icono name="salir" size={16} color="#DC2626" />
               <Text style={styles.logoutText}>Salir</Text>
             </Pressable>
           ),
@@ -51,12 +52,9 @@ export default function TabLayout() {
           name="index"
           options={{
             title: "Inicio",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? "home" : "home-outline"}
-                size={size}
-                color={color}
-              />
+            headerTitle: () => <Logo />,
+            tabBarIcon: ({ color, size }) => (
+              <Icono name="inicio" size={size} color={color} />
             ),
           }}
         />
@@ -64,12 +62,8 @@ export default function TabLayout() {
           name="entrenar"
           options={{
             title: "Entrenar",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? "barbell" : "barbell-outline"}
-                size={size}
-                color={color}
-              />
+            tabBarIcon: ({ color, size }) => (
+              <Icono name="entrenar" size={size} color={color} />
             ),
           }}
         />
@@ -77,12 +71,8 @@ export default function TabLayout() {
           name="historial"
           options={{
             title: "Historial",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? "time" : "time-outline"}
-                size={size}
-                color={color}
-              />
+            tabBarIcon: ({ color, size }) => (
+              <Icono name="historial" size={size} color={color} />
             ),
           }}
         />
@@ -90,12 +80,8 @@ export default function TabLayout() {
           name="descanso"
           options={{
             title: "Descanso",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? "timer" : "timer-outline"}
-                size={size}
-                color={color}
-              />
+            tabBarIcon: ({ color, size }) => (
+              <Icono name="descanso" size={size} color={color} />
             ),
           }}
         />
@@ -103,12 +89,8 @@ export default function TabLayout() {
           name="ejercicios"
           options={{
             title: "Ejercicios",
-            tabBarIcon: ({ color, size, focused }) => (
-              <Ionicons
-                name={focused ? "list" : "list-outline"}
-                size={size}
-                color={color}
-              />
+            tabBarIcon: ({ color, size }) => (
+              <Icono name="ejercicios" size={size} color={color} />
             ),
           }}
         />
@@ -156,7 +138,7 @@ const styles = StyleSheet.create({
   logoutButton: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 5,
     marginRight: 16,
     paddingHorizontal: 10,
     paddingVertical: 6,
