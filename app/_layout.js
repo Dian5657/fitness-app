@@ -10,6 +10,7 @@ import { supabase } from "../lib/supabase";
 export default function RootLayout() {
   const [session, setSession] = useState(null);
   const [initialized, setInitialized] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
 
   const segments = useSegments();
   const router = useRouter();
@@ -32,9 +33,15 @@ export default function RootLayout() {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
       setInitialized(true);
+
+      if (event === "PASSWORD_RECOVERY") {
+        setPasswordRecovery(true);
+      } else if (event === "USER_UPDATED" || event === "SIGNED_OUT") {
+        setPasswordRecovery(false);
+      }
     });
 
     return () => {
@@ -47,13 +54,29 @@ export default function RootLayout() {
     if (!initialized || !navigationState?.key) return;
 
     const inLogin = segments[0] === "login";
+    const inReset = segments[0] === "reset";
 
-    if (!session && !inLogin) {
+    if (passwordRecovery) {
+      setPasswordRecovery(false);
+      if (!inReset) {
+        router.replace("/reset");
+      }
+      return;
+    }
+
+    if (!session && !inLogin && !inReset) {
       router.replace("/login");
     } else if (session && inLogin) {
       router.replace("/");
     }
-  }, [session, initialized, segments, navigationState?.key, router]);
+  }, [
+    session,
+    initialized,
+    passwordRecovery,
+    segments,
+    navigationState?.key,
+    router,
+  ]);
 
   return <Stack screenOptions={{ headerShown: false }} />;
 }
