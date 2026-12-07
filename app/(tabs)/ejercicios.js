@@ -1,23 +1,25 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Ejercicios from "../../components/Ejercicios";
 
 export default function EjerciciosScreen() {
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.safeArea}>
       <Text style={styles.title}>Ejercicios</Text>
-    </View>
+      <Ejercicios />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  safeArea: {
     flex: 1,
     backgroundColor: "#F9FAFB",
-    alignItems: "center",
-    justifyContent: "center",
   },
   title: {
     fontSize: 22,
     fontWeight: "600",
     color: "#111827",
+    padding: 16,
   },
 });

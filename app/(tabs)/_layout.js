@@ -89,9 +89,7 @@ export default function TabLayout() {
           name="ejercicios"
           options={{
             title: "Ejercicios",
-            tabBarIcon: ({ color, size }) => (
-              <Icono name="ejercicios" size={size} color={color} />
-            ),
+            href: null,
           }}
         />
       </Tabs>

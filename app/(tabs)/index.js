@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Pressable,
   ScrollView,
@@ -7,6 +8,15 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { supabase } from "../../lib/supabase";
+
+function getUserDisplayName(user) {
+  if (!user) return "";
+  const nombres = user.user_metadata?.nombres?.trim();
+  if (nombres) return nombres;
+  if (user.email) return user.email.split("@")[0];
+  return "";
+}
 
 const SUMMARY_CARDS = [
   { id: "workouts", label: "Entrenos semana", value: "3 / 4" },
@@ -26,7 +36,7 @@ const QUICK_ACCESS = [
     id: "exercises",
     title: "Ejercicios",
     subtitle: "Explorar catálogo",
-    route: "/ejercicios",
+    route: { pathname: "/entrenar", params: { seccion: "ejercicios" } },
   },
   {
     id: "timer",
@@ -38,6 +48,34 @@ const QUICK_ACCESS = [
 
 export default function HomeScreen() {
   const router = useRouter();
+  const [displayName, setDisplayName] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    supabase.auth
+      .getUser()
+      .then(({ data: { user } }) => {
+        if (!isMounted) return;
+        setDisplayName(getUserDisplayName(user));
+      })
+      .catch(() => {
+        if (!isMounted) return;
+        setDisplayName("");
+      });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return;
+      setDisplayName(getUserDisplayName(session?.user ?? null));
+    });
+
+    return () => {
+      isMounted = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -47,7 +85,9 @@ export default function HomeScreen() {
       >
         {/* Saludo */}
         <View style={styles.header}>
-          <Text style={styles.greeting}>Hola, Atleta</Text>
+          {displayName ? (
+            <Text style={styles.greeting}>Hola, {displayName}</Text>
+          ) : null}
           <Text style={styles.subtitle}>Tu resumen de hoy</Text>
         </View>
 
